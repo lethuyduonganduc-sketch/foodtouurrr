@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dong Thap Food Tour Guide - Webkit Speech</title>
+    <style>
+        :root {
+            --primary-color: #38a169; /* Đổi sang màu xanh lá đặc trưng Đồng Tháp */
+            --primary-hover: #276749;
+            --bg-color: #f0fff4;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --accent-color: #d69e2e;
+            --success-color: #319795;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        .app-container {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #c6f6d5;
+            margin-top: 10px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 2px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .media-container {
+            width: 100%;
+            height: 220px;
+            background-color: #edf2f7;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .character-bubble {
+            background: #f0fff4;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .character-name {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .story-text {
+            font-size: 1rem;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        .interaction-panel {
+            background: #fffaf0;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: left;
+            margin-bottom: 16px;
+            border: 1px dashed #feebc8;
+        }
+
+        .interaction-panel p {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #dd6b20;
+            font-size: 0.9rem;
+        }
+
+        .option-line {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            color: #4a5568;
+            padding-left: 15px;
+            position: relative;
+            line-height: 1.3;
+        }
+
+        .option-line::before {
+            content: "•";
+            color: var(--accent-color);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voice-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.05rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(56, 161, 105, 0.15);
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voice-btn:active {
+            background-color: var(--primary-hover);
+            transform: scale(0.98);
+        }
+
+        .voice-btn:disabled {
+            background-color: #cbd5e0;
+            box-shadow: none;
+        }
+
+        .restart-btn {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid #e2e8f0;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .status-box {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: #f7fafc;
+            width: 100%;
+        }
+
+        .status-active {
+            color: var(--accent-color);
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-success { color: var(--success-color); font-weight: 600; }
+        .status-error { color: #e53e3e; font-weight: 600; }
+
+        .transcript-zone {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .transcript-text { font-weight: bold; color: #e53e3e; }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>🌾 Dong Thap Food Tour</h1>
+        <p>Luyện nói tiếng Anh dẫn bạn nước ngoài đi ăn đặc sản</p>
+    </header>
+    
+    <div class="media-container">
+        <img id="scenery-img" src="welcome_dongthap.jpg" alt="Dong Thap">
+    </div>
+
+    <div class="character-bubble">
+        <div class="character-name">David (Your Friend)</div>
+        <div id="story" class="story-text">...</div>
+    </div>
+
+    <div class="interaction-panel" id="interaction-box">
+        <p>🔊 Nhấn nút dưới rồi đọc TO câu gợi ý:</p>
+        <div id="options-list"></div>
+    </div>
+
+    <div class="controls">
+        <button id="start-btn" class="voice-btn">
+            <span id="btn-icon">🎙️</span> <span id="btn-text">Bắt đầu nói (Chạm để nói)</span>
+        </button>
+        <button class="restart-btn" onclick="resetGame()">Chơi lại từ đầu</button>
+    </div>
+    
+    <div class="status-box">
+        <div id="status-text">Sẵn sàng. Hãy cấp quyền truy cập Micro khi được hỏi.</div>
+        <div class="transcript-zone">Hệ thống nghe được: <span id="transcript-text" class="transcript-text">...</span></div>
+    </div>
+</div>
+
+<script>
+    // Cơ sở dữ liệu kịch bản ẩm thực Đồng Tháp
+    const scriptTree = {
+        'start': {
+            text: 'David: "Wow, Dong Thap is so beautiful with all the lotus fields! But my stomach is growling. I really want to try some local authentic food. What do you recommend we eat first?"',
+            img: 'welcome_dongthap.jpg',
+            keywords: {
+                'noodle': 'sadec_noodle_scene',
+                'sadec': 'sadec_noodle_scene',
+                'lotus': 'lotus_salad_scene',
+                'salad': 'lotus_salad_scene'
+            },
+            options: [
+                "Let's try Sa Dec noodle soup",
+                "Let's try lotus root salad"
+            ]
+        },
+        'sadec_noodle_scene': {
+            text: 'David: "Oh my god, this Sa Dec noodle soup (Hủ tiếu Sa Đéc) is amazing! The noodle is so chewy and the broth is rich and sweet. I love the fresh herbs too. I\'m a bit full, but is there any famous local snack we can try or take home?"',
+            img: 'hu_tieu_sa_dec.jpg',
+            keywords: {
+                'shrimp': 'shrimp_chips_scene',
+                'chips': 'shrimp_chips_scene',
+                'coconut': 'coconut_drink_scene',
+                'water': 'coconut_drink_scene'
+            },
+            options: [
+                "Try some Sa Giang shrimp chips",
+                "Let's drink fresh coconut water"
+            ]
+        },
+        'lotus_salad_scene': {
+            text: 'David: "Wow, eating lotus root salad (Gỏi ngó sen) inside a local eco-tourism field is a vibe! It\'s so crunchy, sour, and spicy. Very refreshing! What should we have next to finish our food tour?"',
+            img: 'goi_ngo_sen.jpg',
+            keywords: {
+                'shrimp': 'shrimp_chips_scene',
+                'chips': 'shrimp_chips_scene',
+                'coconut': 'coconut_drink_scene',
+                'water': 'coconut_drink_scene'
+            },
+            options: [
+                "Let's buy Sa Giang shrimp chips",
+                "Let's enjoy cool coconut water"
+            ]
+        },
+        'shrimp_chips_scene': {
+            text: 'David: "These Sa Giang shrimp chips (Bánh phồng tôm) are so crispy and light! They literally melt in my mouth. I will buy five boxes for my family. Thank you for this perfect food tour in Dong Thap!" 🍤🌾🎉',
+            img: 'banh_phong_tom.jpg',
+            keywords: {}, 
+            options: []
+        },
+        'coconut_drink_scene': {
+            text: 'David: "Ah... this fresh sweet coconut water is exactly what I need after a big meal! Sitting by the river and enjoying this breeze is wonderful. You are the best food guide ever!" 🥥🌴🎉',
+            img: 'nuoc_dua.jpg',
+            keywords: {}, 
+            options: []
+        }
+    };
+
+    let currentStage = 'start';
+
+    // Gọi chính xác API webkitSpeechRecognition tích hợp trong nhân trình duyệt
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (!SpeechRecognition) {
+        alert("Thiết bị này cần mở bằng Google Chrome (Android) hoặc Safari (iPhone) để dùng chức năng nhận diện giọng nói!");
+    } else {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US'; // Chế độ nhận diện Tiếng Anh chuẩn
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+    }
+
+    const startBtn = document.getElementById('start-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    const statusText = document.getElementById('status-text');
+    const transcriptText = document.getElementById('transcript-text');
+    const sceneryImg = document.getElementById('scenery-img');
+    const storyText = document.getElementById('story');
+    const optionsList = document.getElementById('options-list');
+    const interactionBox = document.getElementById('interaction-box');
+
+    // Cấu hình các sự kiện cho bộ nhận diện Webkit Speech
+    if (recognition) {
+        startBtn.addEventListener('click', () => {
+            try {
+                recognition.start();
+            } catch(e) {
+                console.log("Hệ thống nhận diện đang hoạt động.");
+            }
+        });
+
+        // Trạng thái khi mic bắt đầu thu âm
+        recognition.onstart = () => {
+            statusText.className = "status-active";
+            statusText.innerText = "🎙️ Đang nghe... Hãy đọc to câu thoại gợi ý bằng tiếng Anh.";
+            btnText.innerText = "Hệ thống đang lắng nghe...";
+            btnIcon.innerText = "🛑";
+            startBtn.disabled = true;
+        };
+
+        // Khi người học ngừng nói
+        recognition.onspeechend = () => {
+            recognition.stop();
+            startBtn.disabled = false;
+            btnText.innerText = "Bắt đầu nói (Chạm để nói)";
+            btnIcon.innerText = "🎙️";
+        };
+
+        // Xử lý chuỗi văn bản sau khi mic nhận diện thành công
+        recognition.onresult = (event) => {
+            const resultText = event.results[0][0].transcript.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+            transcriptText.innerText = `"${event.results[0][0].transcript}"`;
+            
+            let isMatched = false;
+            const currentKeywords = scriptTree[currentStage].keywords;
+
+            // Thuật toán quét so khớp từ khóa cốt lõi (Tăng độ chính xác trên thiết bị di động)
+            for (let key in currentKeywords) {
+                if (resultText.includes(key)) {
+                    currentStage = currentKeywords[key];
+                    updateApplicationState();
+                    isMatched = true;
+                    break;
+                }
+            }
+
+            if (isMatched) {
+                statusText.className = "status-success";
+                statusText.innerText = "✅ Nhận diện chính xác! Đã di chuyển đến điểm ăn tiếp theo.";
+            } else {
+                statusText.className = "status-error";
+                statusText.innerText = "❌ Chưa khớp câu thoại gợi ý. Bạn hãy đọc lại rõ ràng hơn nhé!";
+            }
+        };
+
+        // Báo lỗi thiết bị đầu vào (Micro bị chặn hoặc ngắt kết nối giữa chừng)
+        recognition.onerror = (event) => {
+            startBtn.disabled = false;
+            btnText.innerText = "Bắt đầu nói (Chạm để nói)";
+            btnIcon.innerText = "🎙️";
+            statusText.className = "status-error";
+            statusText.innerText = "Lỗi kết nối Micro: " + event.error;
+        };
+    }
+
+    // Hàm cập nhật giao diện hiển thị hình ảnh và câu thoại gợi ý tương ứng từng màn
+    function updateApplicationState() {
+        const stage = scriptTree[currentStage];
+        storyText.innerText = stage.text;
+        sceneryImg.src = stage.img;
+        optionsList.innerHTML = '';
+        
+        if (stage.options && stage.options.length > 0) {
+            interactionBox.innerHTML = '<p>🔊 Nhấn nút dưới rồi đọc TO câu gợi ý:</p>';
+            interactionBox.appendChild(optionsList);
+            interactionBox.style.display = 'block';
+            startBtn.style.display = 'inline-flex';
+            
+            stage.options.forEach(option => {
+                const div = document.createElement('div');
+                div.className = 'option-line';
+                div.innerHTML = `👉 <strong>${option}</strong>`;
+                optionsList.appendChild(div);
+            });
+        } else {
+            // Trường hợp kết thúc tour (Endings)
+            interactionBox.innerHTML = `<p style="color: var(--primary-color); text-align:center; margin-bottom:0; font-weight:bold;">🎉 Bạn đã hoàn thành chuyến Food Tour Đồng Tháp xuất sắc!</p>`;
+            startBtn.style.display = 'none';
+            statusText.className = "status-success";
+            statusText.innerText = "Chuyến tham quan kết thúc.";
+        }
+    }
+
+    // Thiết lập tính năng chơi lại từ đầu (Reset)
+    function resetGame() {
+        currentStage = 'start';
+        transcriptText.innerText = "...";
+        statusText.className = "";
+        statusText.innerText = "Sẵn sàng. Nhấn nút để kích hoạt microphone.";
+        updateApplicationState();
+    }
+
+    // Đảm bảo dữ liệu hiển thị NGAY LẬP TỨC khi màn hình vừa tải xong
+    window.addEventListener('DOMContentLoaded', () => {
+        updateApplicationState();
+
+        // PHÁT AUDIO GIỚI THIỆU BỐI CẢNH ĐỒNG THÁP
+        const introAudio = new Audio('intro_dongthap.wav');
+        introAudio.play().catch(() => {
+            // Xử lý khi cơ chế bảo mật Autoplay của trình duyệt chặn âm thanh tự động phát
+            const playAudioOnInteraction = () => {
+                introAudio.play();
+                document.removeEventListener('click', playAudioOnInteraction);
+                document.removeEventListener('touchstart', playAudioOnInteraction);
+            };
+            document.addEventListener('click', playAudioOnInteraction);
+            document.addEventListener('touchstart', playAudioOnInteraction);
+        });
+    });
+</script>
+
+</body>
+</html>
